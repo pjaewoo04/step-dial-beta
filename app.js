@@ -58,7 +58,7 @@ updateAnalyticsFilter();
 
 
 (() => {
-  const RELEASE = "14-field-beta-1";
+  const RELEASE = "14-field-beta-2";
   const status = document.getElementById("pwaStatus");
   const button = document.getElementById("pwaCheck");
   const apply = document.getElementById("pwaApply");

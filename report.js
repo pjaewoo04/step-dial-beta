@@ -2,6 +2,11 @@
 (() => {
   const preview=el('reportPreview'), printRoot=el('reportPrint'), status=el('exportStatus');
   const include=el('exportIdentity'), scope=el('csvScope');
+  let preparedPDF=null;
+  function clearPrepared(){preparedPDF=null;el('saveReportPDF').disabled=true;el('downloadReportPDF').disabled=true;el('prepareReportPDF').disabled=true;}
+  function preparePDF(){if(!current()||preview.hidden)return;clearPrepared();el('prepareReportPDF').disabled=false;try{const records=getAnalyticsRecords(),m=member();if(!m||!records.length)return;if(include.checked&&!confirm('이름 및 평가 일시가 포함된 PDF를 준비할까요?'))return;const blob=SDPdf.report(buildReport(records,m));preparedPDF=new File([blob],'STEP-DIAL_report.pdf',{type:'application/pdf'});el('saveReportPDF').disabled=false;el('downloadReportPDF').disabled=false;notify('PDF 파일 준비 완료. '+(include.checked?'이름·평가 일시 포함 · ':'이름·평가 일시 제외 · ')+'공유 / 파일에 저장 버튼을 누르세요.');}catch(e){notify('PDF 준비 실패: '+e.message+' · 기존 브라우저 인쇄를 이용하세요.');}}
+  function exportPrepared(download=false){if(!current()||!preparedPDF||preview.hidden)return;if(download){SDPdf.download(preparedPDF);notify('다운로드 요청 완료. 파일 앱에서 확인하세요.');}else SDPdf.save(preparedPDF,notify);}
+  el('prepareReportPDF').addEventListener('click',preparePDF);el('saveReportPDF').addEventListener('click',()=>exportPrepared());el('downloadReportPDF').addEventListener('click',()=>exportPrepared(true));
   const make=(parent,tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;};
   const format=(v,unit='')=>Number.isFinite(v)?v.toFixed(2)+unit:'산출 불가';
   const avgTime=r=>r.right?(r.left.time+r.right.time)/2:r.left.time;
@@ -17,7 +22,7 @@
     if(!databaseIsCurrent()){notify('다른 창에서 변경된 데이터가 있습니다. 새로고침 후 시도하세요.');return false;}
     return true;
   }
-  function clear(){preview.replaceChildren();preview.hidden=true;el('printReport').disabled=true;printRoot.replaceChildren();document.body.classList.remove('report-print-ready');}
+  function clear(){clearPrepared();preview.replaceChildren();preview.hidden=true;el('printReport').disabled=true;printRoot.replaceChildren();document.body.classList.remove('report-print-ready');}
   function table(parent,headers,rows){const wrap=make(parent,'div',undefined,'report-table-wrap'),t=make(wrap,'table');const th=make(make(t,'thead'),'tr');headers.forEach(h=>{const x=make(th,'th',h);x.scope='col';});const body=make(t,'tbody');rows.forEach(row=>{const tr=make(body,'tr');row.forEach(v=>make(tr,'td',String(v)));});return t;}
   function metric(parent,label,value){const cell=make(parent,'div',undefined,'report-metric');make(cell,'span',label);make(cell,'strong',value);}
   function accuracyChart(parent,records){
@@ -56,7 +61,7 @@
     make(paper,'p','운동 지도 참고용 · 임상 진단 및 자동 운동 단계 상승 판정에 사용하지 않습니다. 변화량은 측정오차나 통계적 유의성을 반영하지 않습니다.','report-footer');return paper;
   }
   function refresh(){clear();const hasRecords=!!(storageReady&&member()&&getAnalyticsRecords().length);el('previewReport').disabled=!hasRecords;el('downloadCSV').disabled=!storageReady||!database.records.length;notify(hasRecords?'보고서는 선택한 동일 조건의 저장 기록을 사용합니다.':'보고서: 회원 및 동일 조건의 저장 평가가 필요합니다.');}
-  function previewReport(){if(!current())return;const records=getAnalyticsRecords(),m=member();if(!m||!records.length){notify('보고서에 포함할 저장 기록이 없습니다.');return;}clear();preview.appendChild(buildReport(records,m));preview.hidden=false;el('printReport').disabled=false;notify('미리보기를 확인한 후 PDF 저장 / 인쇄를 누르세요.');}
+  function previewReport(){if(!current())return;const records=getAnalyticsRecords(),m=member();if(!m||!records.length){notify('보고서에 포함할 저장 기록이 없습니다.');return;}clear();preview.appendChild(buildReport(records,m));preview.hidden=false;el('printReport').disabled=false;el('prepareReportPDF').disabled=false;notify('미리보기 확인 후 PDF 파일 준비 → 공유 / 파일에 저장을 누르세요.');}
   function printReport(){if(!current())return;const records=getAnalyticsRecords(),m=member();if(!m||!records.length||preview.hidden)return;if(include.checked&&!confirm("이름 및 평가 일시가 포함된 PDF를 저장/인쇄할까요?"))return;printRoot.replaceChildren(buildReport(records,m));document.body.classList.add('report-print-ready');try{window.print();}catch(e){document.body.classList.remove('report-print-ready');printRoot.replaceChildren();notify('인쇄 창을 열지 못했습니다. 브라우저의 인쇄 기능을 확인하세요.');}}
   // Quote every text field, neutralize spreadsheet formula prefixes, preserve numeric cells.
   function csvCell(v){if(v===null||v===undefined)return '';if(typeof v==='number')return Number.isFinite(v)?String(v):'';let s=String(v);if(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/u.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
