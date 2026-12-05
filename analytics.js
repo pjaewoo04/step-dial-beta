@@ -292,11 +292,7 @@ function updateAnalyticsFilter() {
         ? "한 발"
         : "양발";
 
-    option.textContent =
-      "Level " + record.level +
-      ". " + record.exercise +
-      " / " + mode +
-      " / " + record.total + "회 / " + layoutLabel(record);
+    option.textContent = "Lv." + record.level + " · " + mode + " · " + record.total + "회" + (record.mode === "single" ? "/측" : "") + " · " + (layoutId(record)==="s42_v1"?"S42":layoutId(record)==="a4_v1"?"A4":"배치 미기록");
 
     filter.appendChild(option);
   });
@@ -415,7 +411,22 @@ function renderAnalytics() {
   if (!hasSingle && chartFilter.value === "asymmetry") chartFilter.value = "all";
   chartFilter.disabled = !records.length;
   baseline.disabled = records.length < 2;
-  context.textContent = records.length ? el("memberSelect").selectedOptions[0]?.textContent+" · "+el("analyticsFilter").selectedOptions[0]?.textContent+" · "+records.length+"건 · "+new Date(records[0].date).toLocaleDateString("ko-KR")+" ~ "+new Date(records.at(-1).date).toLocaleDateString("ko-KR") : "비교할 동일 조건 기록이 없습니다.";
+  const detailWasOpen = !!context.querySelector('details[open]');
+  const oldCondition = context.dataset.condition;
+  const condition = activeMemberId + "|" + el("analyticsFilter").value;
+  context.dataset.condition = condition;
+  context.replaceChildren();
+  if(records.length){
+    const r=records.at(-1);
+    addText(context,"strong",el("memberSelect").selectedOptions[0]?.textContent || "회원","analysis-member-name");
+    addText(context,"p","Level "+r.level+" · "+r.exercise,"analysis-stage-name");
+    addText(context,"p",(r.mode==="single"?r.total+"회/측":r.total+"회")+" · "+(layoutId(r)==="s42_v1"?"S42":layoutId(r)==="a4_v1"?"A4":"배치 미기록")+" · 기록 "+records.length+"건","analysis-brief");
+    const details=addText(context,"details", "", "analysis-details");details.open=detailWasOpen&&oldCondition===condition;
+    addText(details,"summary","평가 조건 상세 보기");
+    addText(details,"p","평가 유형: "+(r.mode==="single"?"한 발":"양발"));
+    addText(details,"p","배치: "+layoutLabel(r));
+    addText(details,"p","평가 기간: "+new Date(records[0].date).toLocaleDateString("ko-KR")+" ~ "+new Date(r.date).toLocaleDateString("ko-KR"));
+  }else context.textContent="비교할 동일 조건 기록이 없습니다.";
   if (!records.length) {
 
     addText(

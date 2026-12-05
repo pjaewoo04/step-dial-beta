@@ -58,7 +58,7 @@ updateAnalyticsFilter();
 
 
 (() => {
-  const RELEASE = "14-field-beta-2";
+  const RELEASE = "15-field-ux-1";
   const status = document.getElementById("pwaStatus");
   const button = document.getElementById("pwaCheck");
   const apply = document.getElementById("pwaApply");
@@ -207,7 +207,8 @@ updateAnalyticsFilter();
     views.forEach(v => { v.hidden = v.dataset.view !== current; });
     nav.forEach(b => { if (b.dataset.go === current) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
     document.getElementById('title-' + current).focus({preventScroll:true});
-    window.scrollTo(0, 0);
+    if (current === "assessment") document.querySelector(".measurement-panel").scrollIntoView({block:"start",behavior:"instant"});
+    else window.scrollTo(0, 0);
   }
   document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => openView(b.dataset.go)));
 })();
@@ -235,6 +236,9 @@ updateAnalyticsFilter();
     el('measureMember').textContent = member.value ? member.selectedOptions[0]?.textContent || '회원 미선택' : '회원 미선택';
     el('measureStage').textContent = 'Level '+stages[selectedStage].level+' · '+stages[selectedStage].name;
     el('measureQuota').textContent = Number.isInteger(total) && total > 0 ? '지정 '+total+'회'+(single?' / 측':'') : '착지 횟수 확인';
+    el('measureLayout').textContent = ({s42_v1:'S42 · 42×42cm',a4_v1:'A4 · 29.7×21cm'})[el('assessmentLayout').value] || '배치 미기록 / 기타';
+    el('measureSettings').disabled = running || databaseBusy;
+    el('measureChangeMember').disabled = running || databaseBusy;
     el('failureLimit').textContent = (running || finished) ? '/ 최대 '+measuredTotal+'회' : '';
     el('leftProgressLabel').textContent = single?'왼발 (L)':'양발';
     el('rightProgress').hidden = !single;
@@ -252,6 +256,10 @@ updateAnalyticsFilter();
     next.textContent = (other==='left'?'왼발':'오른발')+' 측정 준비 →';
     resultButton.disabled = running || !sideValid('left') || (single && !sideValid('right'));
   }
+  el('assessmentLayout').addEventListener('change',syncMeasureUI);
+  el('measureSettings').addEventListener('click',()=>{if(running||databaseBusy)return;setFocus(false,false);const d=el('assessmentSettings');d.open=true;d.scrollIntoView({block:'start'});d.querySelector('summary').focus({preventScroll:true});});
+  el('returnMeasure').addEventListener('click',()=>{if(running||databaseBusy)return;el('assessmentSettings').open=false;panel.scrollIntoView({block:'start'});el('startBtn').focus({preventScroll:true});});
+  el('measureChangeMember').addEventListener('click',()=>{if(running||databaseBusy)return;setFocus(false,false);document.querySelector('.app-nav [data-go=members]').click();el('memberSearch').focus();});
   focus.addEventListener('click',()=>setFocus(!document.body.classList.contains('measure-focus')));
   next.addEventListener('click',()=>{
     if (running || databaseBusy || next.hidden) return;
@@ -339,10 +347,17 @@ updateAnalyticsFilter();
       action(card,'회원 기록 보기 →',()=>openHistory(r.memberId,true));
     });
   }
+  let showDirectoryAll=false;
   function renderDirectory() {
     const parent=el('memberDirectory'), query=el('memberSearch').value.trim().normalize('NFC').toLocaleLowerCase('ko-KR');
     parent.replaceChildren();
+    const toggle=el('toggleMemberDirectory');
+    toggle.textContent=(showDirectoryAll?'전체 회원 접기':'전체 회원 보기')+' ('+database.members.length+'명)';
+    toggle.setAttribute('aria-expanded',String(showDirectoryAll||!!query));
+    toggle.hidden=!!query;
+    el('memberSort').disabled=!query&&!showDirectoryAll;
     if(!storageReady) { el('memberSearchStatus').textContent='저장소 상태를 먼저 확인하세요.'; return; }
+    if(!query&&!showDirectoryAll){el('memberSearchStatus').textContent=database.members.length?'이름 또는 번호로 검색하세요.':'등록된 회원이 없습니다. 아래에서 등록하세요.';return;}
     const stats=new Map(database.members.map(m=>[m.id,{count:0,last:null}]));
     database.records.forEach(r=>{ const s=stats.get(r.memberId); if(s){s.count++; if(!s.last||Date.parse(r.date)>Date.parse(s.last))s.last=r.date;} });
     const nameOrder=(a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true})||a.id.localeCompare(b.id);
@@ -381,7 +396,8 @@ updateAnalyticsFilter();
   function refresh(){renderHome();renderDirectory();filterHistory();}
   const previous=renderHistory;
   renderHistory=function(){previous();refresh();};
-  el('memberSearch').addEventListener('input',renderDirectory);el('memberSort').addEventListener('change',renderDirectory);
+  el('toggleMemberDirectory').addEventListener('click',()=>{showDirectoryAll=!showDirectoryAll;renderDirectory();});
+  el('memberSearch').addEventListener('input',()=>{showDirectoryAll=false;renderDirectory();});el('memberSort').addEventListener('change',renderDirectory);
   ['historyStageFilter','historyModeFilter'].forEach(id=>el(id).addEventListener('change',filterHistory));
   el('homeStart').addEventListener('click',()=>{if(!idle())return;go(activeMemberId?'assessment':'members');if(!activeMemberId)el('memberSearch').focus();});
   el('homeMemberHistory').addEventListener('click',()=>openHistory(activeMemberId,true));
