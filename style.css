@@ -737,3 +737,10 @@ button{font-size:16px;min-height:48px;} .home-quick #homeStart{min-height:60px;f
 .app-nav button{font-size:13px;}.measurement-panel,#assessmentSettings{scroll-margin-top:8px;}.measurement-panel{padding:12px;}.measure-heading{gap:6px;}.measure-heading h2{font-size:18px;}.measure-heading button{min-width:0;font-size:13px;padding:8px;min-height:44px;}
 .measure-context span{font-size:13px;}.measure-focus .measure-context span{font-size:13px;}.measure-context{margin:6px 0;}.measure-focus .measurement-panel.is-measuring .measure-target-row{display:none;}.measure-focus .measurement-panel.is-measuring .measure-shortcuts{display:none;}
 }
+
+/* 15-4 report scope and storage estimate */
+.report-range,.storage-summary{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:#142136;}
+.report-range p,.storage-summary p{margin:8px 0;overflow-wrap:anywhere;}
+.report-warning{color:#f3d68e!important;font-weight:700;}
+#exportStatus:not(:empty),#csvStatus:not(:empty){padding:10px 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;color:var(--accent);font-size:14px;}
+#reportPeriod input{min-width:0;max-width:100%;}
