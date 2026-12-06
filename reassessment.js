@@ -16,6 +16,7 @@ function reassessmentCompare(base,latest){
  if(!Object.prototype.hasOwnProperty.call(SD_LAYOUTS,layoutId(latest)))return no('unknown','배치 미기록: 재평가 분류 보류');
  const start=Date.parse(base.date),end=Date.parse(latest.date);
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return no('order','평가 시점 확인 필요');
+ if(!recordWithinInputBounds(base)||!recordWithinInputBounds(latest))return no('invalid',SD_LEGACY_WARNING);
  const single=latest.mode==='single';
  const sides=single?['left','right']:['left'];
  const valid=s=>s&&Number.isFinite(s.accuracy)&&s.accuracy>=0&&s.accuracy<=100&&Number.isFinite(s.time)&&s.time>0;
@@ -28,7 +29,7 @@ function reassessmentCompare(base,latest){
  const status=improves?(declines?'mixed':'improved'):(declines?'declined':'unchanged');
  const label={mixed:'개선과 저하가 함께 관찰됨',improved:'일부 수행지표 개선 · 저하 관찰 없음',declined:'일부 수행지표 저하 · 개선 관찰 없음',unchanged:'수치 변화 없음'}[status];
  if(single){
-  row('평균 정확도',meanAccuracy(base),meanAccuracy(latest),'%p',1);row('평균 수행시간',(base.left.time+base.right.time)/2,(latest.left.time+latest.right.time)/2,'초',-1);
+  row('평균 정확도',meanAccuracy(base),meanAccuracy(latest),'%p',1);row('평균 수행시간',meanTime(base),meanTime(latest),'초',-1);
   row('최저 정확도',Math.min(base.left.accuracy,base.right.accuracy),Math.min(latest.left.accuracy,latest.right.accuracy),'%p',1);row('최장 수행시간',Math.max(base.left.time,base.right.time),Math.max(latest.left.time,latest.right.time),'초',-1);
   const aa=row('정확도 비대칭률',base.accuracyAsymmetry,latest.accuracyAsymmetry,'%p',-1),ta=row('시간 비대칭률',base.timeAsymmetry,latest.timeAsymmetry,'%p',-1);
   if(aa.direction===1&&primary.some((x,i)=>i%2===0&&x.direction===-1))notes.push('정확도 비대칭 감소와 측별 정확도 저하 동반. 대칭 개선만으로 성공 판단 금지.');

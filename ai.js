@@ -49,6 +49,8 @@ function runAIAnalysis() {
     return;
   }
 
+  if (legacyRecordCount(records)) { result.textContent = SD_LEGACY_WARNING + " 해당 평가 조건의 AI 분석 및 외부 요청문 생성을 보류합니다."; return; }
+
   const accTarget =
     getNumber("accuracyTarget");
 
@@ -284,7 +286,7 @@ function runAIAnalysis() {
   addText(card,"p","동일 조건 "+records.length+"건 · "+(previous?"직전 평가와 비교":"비교 기록 부족"),"small-text");
   const grid=addText(card,"div","","analytics-metrics");
   createMetric(grid,single?"평균 정확도":"정확도",percent(meanAccuracy(latest)));
-  createMetric(grid,single?"평균 수행시간":"수행시간",((latest.left.time+(single?latest.right.time:0))/(single?2:1)).toFixed(2)+"초");
+  createMetric(grid,single?"평균 수행시간":"수행시간",meanTime(latest).toFixed(2)+"초");
   if(single){createMetric(grid,"시간 비대칭률",percent(latest.timeAsymmetry));createMetric(grid,"정확도 비대칭률",percent(latest.accuracyAsymmetry));}
   addText(card,"p","정확도 목표는 "+(single?"좌우 각각":"양발")+" "+accTarget+"% 이상 · "+(minimumAccuracy>=accTarget?"충족":"미충족"),"small-text");
   if(single) addText(card,"p","비대칭률 잠정 목표: "+(asymUnavailable?"산출 불가 지표 있음":asymExceeded?"미충족":"충족"),"small-text");

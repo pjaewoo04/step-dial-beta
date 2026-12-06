@@ -74,8 +74,8 @@ function startMeasurement() {
 
   const total = getNumber("total");
 
-  if (!Number.isInteger(total) || total <= 0) {
-    alert("지정 착지 횟수를 확인하세요.");
+  if (!validLandingCount(total)) {
+    alert("지정 착지 횟수는 1 이상의 안전 정수여야 합니다.");
     return;
   }
 
@@ -127,11 +127,12 @@ function stopMeasurement() {
   clearInterval(timerId);
   timerId = null;
 
-  if (Number((elapsedTime / 1000).toFixed(2)) <= 0) {
+  if (!validAssessmentTime(elapsedTime / 1000)) {
+    const tooShort = elapsedTime / 1000 < SD_MIN_TIME;
     resetMeasurement();
 
     el("measureMessage").innerText =
-      "측정시간이 너무 짧습니다. 다시 측정하세요.";
+      tooShort ? "측정시간이 너무 짧습니다(최소 0.01초). 다시 측정하세요." : "측정시간이 허용 범위를 벗어났습니다(최대 86,400초). 다시 측정하세요.";
 
     return;
   }
@@ -150,7 +151,7 @@ function stopMeasurement() {
 // 실패 횟수 변경
 function changeFailure(amount) {
 
-  if (!running && !finished) return;
+  if ((!running && !finished) || (amount !== 1 && amount !== -1)) return;
 
   failureCount = Math.max(
     0,

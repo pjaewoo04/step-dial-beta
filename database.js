@@ -54,7 +54,7 @@ function validateDatabase(data) {
       throw new Error("운동 단계 또는 평가 유형 오류");
     }
     function side(s) {
-      if (!s || !validInput(r.total, s.time, s.error)) throw new Error("측정값 오류");
+      if (!s || !legacyValidInput(r.total, s.time, s.error)) throw new Error("측정값 오류");
       return {time: s.time, error: s.error, accuracy: accuracy(r.total, s.error)};
     }
     if (r.layout != null && (typeof r.layout !== "string" || !Object.prototype.hasOwnProperty.call(SD_LAYOUTS,r.layout))) throw new Error("숫자판 배치 규격 오류");
@@ -70,7 +70,8 @@ function validateDatabase(data) {
 }
 
 function setDatabaseStatus(message) {
-  el("dbStatus").textContent = message;
+  const legacy = storageReady ? legacyRecordCount(database.records) : 0;
+  el("dbStatus").textContent = message + (legacy ? " · 범위 밖 과거 기록 " + legacy + "건. " + SD_LEGACY_WARNING : "");
   const rawButton = el("rawRecoveryBtn");
   const showRaw = !storageReady && storageSnapshotKnown && storageSnapshot !== null;
   rawButton.hidden = !showRaw;
@@ -142,6 +143,13 @@ async function commitDatabase(nextDatabase, options = {}) {
   databaseBusy = true;
   try {
     const checked = validateDatabase(nextDatabase);
+    // 복원은 과거 형식을 허용하되 신규/수정된 범위 밖 평가 기록은 일반 쓰기로 추가할 수 없음.
+    if (!restoring && checked.records.some(r => !recordWithinInputBounds(r))) {
+      const prior = new Map(database.records.map(r => [r.id, r]));
+      if (checked.records.some(r => !recordWithinInputBounds(r) && JSON.stringify(prior.get(r.id)) !== JSON.stringify(r))) {
+        throw new Error("신규 또는 변경된 측정값이 허용 범위를 벗어났습니다. " + SD_INPUT_HINT);
+      }
+    }
     const write = () => {
       if (running || expected !== storageSnapshot || !databaseIsCurrent()) return false;
       // 손상된 원본은 별도 키에 보관한 뒤에만 복원. 공간 부족 시 원본을 덮어쓰지 않음.
@@ -393,7 +401,7 @@ async function saveAssessment() {
   const stage = stages[selectedStage];
 
   if (!validInput(total, lt, le)) {
-    alert("측정값을 확인하세요.");
+    alert("측정값을 확인하세요. " + SD_INPUT_HINT);
     return;
   }
 
@@ -433,7 +441,7 @@ async function saveAssessment() {
     const re = getNumber("rightError");
 
     if (!validInput(total, rt, re)) {
-      alert("오른발 측정값을 확인하세요.");
+      alert("오른발 측정값을 확인하세요. " + SD_INPUT_HINT);
       return;
     }
 

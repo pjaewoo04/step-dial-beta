@@ -30,7 +30,7 @@ async function restoreBackup(input) {
     if (expectedRaw !== storageSnapshot || !databaseIsCurrent()) {
       throw new Error("파일을 읽는 동안 데이터가 변경되었습니다. 다시 시도하세요.");
     }
-    if (!confirm(`현재 회원 및 기록 전체를 교체합니다. 복원할 회원 ${next.members.length}명, 기록 ${next.records.length}건. 계속할까요?`)) return;
+    if (!confirm(`현재 회원 및 기록 전체를 교체합니다. 복원할 회원 ${next.members.length}명, 기록 ${next.records.length}건.${legacyRecordCount(next.records)?` 범위 밖 과거 기록 ${legacyRecordCount(next.records)}건은 원본 그대로 보존되며 재측정을 권장합니다.`:""} 계속할까요?`)) return;
     if (!(await commitDatabase(next, {restore: true, expectedRaw}))) return;
     activeMemberId = "";
     resetMeasurement();

@@ -88,8 +88,16 @@ function changeMode() {
       return value === null ? null : 100 - value;
     }
 
-    // 입력값 검증
+    // 기존 V1 기록은 원래 허용된 범위를 보존하되 새 평가에는 강화된 규칙을 사용.
+    const SD_MIN_TIME = 0.01;
+    const SD_MAX_TIME = 86400;
+    const SD_INPUT_HINT = "지정 착지 횟수는 양의 안전 정수, 시간은 0.01~86,400초, 실패는 0~지정 횟수의 정수여야 합니다.";
+    function validLandingCount(total) { return Number.isSafeInteger(total) && total > 0; }
+    function validAssessmentTime(time) { return Number.isFinite(time) && time >= SD_MIN_TIME && time <= SD_MAX_TIME; }
     function validInput(total, time, error) {
+      return validLandingCount(total) && validAssessmentTime(time) && Number.isSafeInteger(error) && error >= 0 && error <= total;
+    }
+    function legacyValidInput(total, time, error) {
       return Number.isInteger(total) &&
         total > 0 &&
         Number.isFinite(time) &&
@@ -97,6 +105,20 @@ function changeMode() {
         Number.isInteger(error) &&
         error >= 0 &&
         error <= total;
+    }
+
+    // 원본 기록은 보존, 현행 입력 범위 밖 기록은 분석 및 추천에 주의 표시.
+    function recordWithinInputBounds(record) {
+      return !!record?.left && validInput(record.total, record.left.time, record.left.error) &&
+        (record.mode !== "single" || (!!record.right && validInput(record.total, record.right.time, record.right.error)));
+    }
+    const SD_LEGACY_WARNING = "기존 입력 범위 밖 기록: 원본 보존 · 재측정 권장. 종합 점수·재평가 분류·AI 추천에는 사용하지 않습니다.";
+    function legacyRecordCount(records) { return records.filter(r => !recordWithinInputBounds(r)).length; }
+    // 정상 데이터의 기존 평균 산식을 유지하고 오버플로일 때만 안전한 계산 사용.
+    function meanTime(record) {
+      if (!record.right) return record.left.time;
+      const a=record.left.time, b=record.right.time, sum=a+b;
+      return Number.isFinite(sum) ? sum/2 : a/2+b/2;
     }
 
     // 평가 결과 산출
@@ -111,7 +133,7 @@ function changeMode() {
       const result = document.getElementById("result");
 
       if (!validInput(total, lt, le)) {
-        result.innerText = "입력값을 확인하세요.";
+        result.innerText = "입력값을 확인하세요. " + SD_INPUT_HINT;
         return;
       }
 
@@ -139,7 +161,7 @@ const stageLabel =
       const re = getNumber("rightError");
 
       if (!validInput(total, rt, re)) {
-        result.innerText = "오른발 입력값을 확인하세요.";
+        result.innerText = "오른발 입력값을 확인하세요. " + SD_INPUT_HINT;
         return;
       }
 

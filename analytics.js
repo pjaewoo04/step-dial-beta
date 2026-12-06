@@ -74,7 +74,7 @@ function drawAnalyticsChart(
   // 가로 눈금 및 Y축 숫자
   for (let i = 0; i <= 4; i++) {
 
-    const value = maximum * i / 4;
+    const value = maximum * (i / 4);
 
     svg.appendChild(svgElement("line", {
       x1: left,
@@ -423,6 +423,7 @@ function renderAnalytics() {
     addText(context,"p",(r.mode==="single"?r.total+"회/측":r.total+"회")+" · "+(layoutId(r)==="s42_v1"?"S42":layoutId(r)==="a4_v1"?"A4":"배치 미기록")+" · 기록 "+records.length+"건","analysis-brief");
     const details=addText(context,"details", "", "analysis-details");details.open=detailWasOpen&&oldCondition===condition;
     addText(details,"summary","평가 조건 상세 보기");
+    if (legacyRecordCount(records)) addText(context,"p",SD_LEGACY_WARNING,"small-text");
     addText(details,"p","평가 유형: "+(r.mode==="single"?"한 발":"양발"));
     addText(details,"p","배치: "+layoutLabel(r));
     addText(details,"p","평가 기간: "+new Date(records[0].date).toLocaleDateString("ko-KR")+" ~ "+new Date(r.date).toLocaleDateString("ko-KR"));
@@ -499,7 +500,7 @@ function renderAnalytics() {
     );
   }
 
-  if(single) createMetric(metrics,"최근 평균 수행시간",((latest.left.time+latest.right.time)/2).toFixed(2)+"초");
+  if(single) createMetric(metrics,"최근 평균 수행시간",meanTime(latest).toFixed(2)+"초");
   summary.appendChild(metrics);
 
   // 2. 착지 정확도 그래프
@@ -555,7 +556,7 @@ function renderAnalytics() {
 
   const timeMax = Math.max(
     1,
-    Math.ceil(Math.max(...timeValues))
+    Math.ceil(timeValues.reduce((max, value) => Math.max(max, value), 1))
   );
 
   drawAnalyticsChart(
@@ -584,7 +585,7 @@ function renderAnalytics() {
       Math.max(
         10,
         Math.ceil(
-          Math.max(target, ...asymValues) / 10
+          asymValues.reduce((max,value)=>Math.max(max,value),target) / 10
         ) * 10
       )
     );
@@ -706,7 +707,7 @@ function renderAnalytics() {
       "초"
     );
 
-    addAnalyticsChange(changes,"평균 수행시간",(first.left.time+first.right.time)/2,(latest.left.time+latest.right.time)/2,"초");
+    addAnalyticsChange(changes,"평균 수행시간",meanTime(first),meanTime(latest),"초");
     addAnalyticsChange(
       changes,
       "평균 정확도",

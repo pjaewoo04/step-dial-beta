@@ -4,7 +4,7 @@ function layoutId(record) { return record.layout ?? null; }
 function layoutLabel(record) { return SD_LAYOUTS[layoutId(record)] || "미기록 / 기타 배치"; }
 function sameRecordedCondition(a,b) { return a.level===b.level && a.mode===b.mode && a.total===b.total && layoutId(a)===layoutId(b); }
 function protocolScore(record,target) {
-  if (!layoutId(record) || !Number.isFinite(target) || target<=0) return null;
+  if (!recordWithinInputBounds(record) || !layoutId(record) || !Number.isFinite(target) || target<=0) return null;
   const sides=record.right?[record.left,record.right]:[record.left];
   if(sides.some(s=>!Number.isFinite(s.time)||s.time<=0||!Number.isFinite(s.accuracy)||s.accuracy<0||s.accuracy>100)) return null;
   const detail=sides.map(s=>({accuracy:s.accuracy,time:100*Math.min(1,target/s.time),score:(s.accuracy+100*Math.min(1,target/s.time))/2}));
@@ -13,6 +13,7 @@ function protocolScore(record,target) {
 // Raw numerical change only; no threshold for meaningful clinical improvement.
 function performanceObservations(latest,base) {
   const findings=[], alerts=[];
+  if(!recordWithinInputBounds(latest)||(base&&!recordWithinInputBounds(base))) return {findings,alerts:[SD_LEGACY_WARNING]};
   if(!layoutId(latest)) alerts.push("배치 미기록: 같은 규격인지 확인되지 않아 변화 해석은 참고용입니다.");
   else alerts.push("배치 외 경로·신호·휴식·측정 방법도 같았는지 지도자가 확인하세요.");
   if(latest.right){
@@ -43,11 +44,12 @@ function renderSciencePanel(records) {
   if(key!==sdScoreContext){target.value="";sdScoreContext=key;}
   root.hidden=!records.length;out.replaceChildren();if(!records.length)return;
   const latest=records.at(-1), base=records.length>1?(el("comparisonBaseline").value==="previous"?records.at(-2):records[0]):null;
-  target.disabled=!layoutId(latest);
+  target.disabled=!layoutId(latest)||!recordWithinInputBounds(latest);
   const obs=performanceObservations(latest,base);
   addText(out,"p","배치: "+layoutLabel(latest),"small-text");
   obs.findings.forEach(v=>addText(out,"p",v));obs.alerts.forEach(v=>addText(out,"p",v,"small-text"));
   const t=Number(target.value), score=protocolScore(latest,t);
+  if(!recordWithinInputBounds(latest))return;
   if(!score){addText(out,"p",layoutId(latest)?"지도자 기준시간(초)을 입력하면 50:50 탐색 점수를 계산합니다.":"배치 미기록 기록은 탐색 점수 산출 제외.","small-text");return;}
   const grid=addText(out,"div","","analytics-metrics");
   createMetric(grid,"정확도 점수",score.accuracy.toFixed(2));createMetric(grid,"시간 점수",score.time.toFixed(2));createMetric(grid,"탐색 종합 점수",score.score.toFixed(2)+" / 100");

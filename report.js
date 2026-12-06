@@ -22,7 +22,7 @@
   el('prepareReportPDF').addEventListener('click',preparePDF);el('saveReportPDF').addEventListener('click',()=>exportPrepared());el('downloadReportPDF').addEventListener('click',()=>exportPrepared(true));
   const make=(parent,tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;};
   const format=(v,unit='')=>Number.isFinite(v)?v.toFixed(2)+unit:'산출 불가';
-  const avgTime=r=>r.right?(r.left.time+r.right.time)/2:r.left.time;
+  const avgTime=meanTime;
   const dateLabel=r=>new Date(r.date).toLocaleString('ko-KR');
   const member=()=>database.members.find(m=>m.id===activeMemberId);
   const alias=m=>'회원 '+String(database.members.indexOf(m)+1).padStart(3,'0');
@@ -57,6 +57,7 @@
     make(paper,'h2','운동 수행능력 평가 보고서');
     const meta=make(paper,'div',undefined,'report-meta');make(meta,'p','평가 대상: '+identity(m));make(meta,'p','Level '+latest.level+' · '+latest.exercise+' · '+modeLabel(latest)+' · '+latest.total+'회'+(single?'/측':''));
     make(meta,'p','배치: '+layoutLabel(latest)+(layoutId(latest)?' · 경로 등 기타 조건 확인':' · 실제 배치 일치 미확인'));make(meta,'p','출력 범위: '+sel.label+' · '+records.length+'건 / 동일 조건 전체 '+sel.all.length+'건'+(include.checked?' · '+dateLabel(records[0])+' ~ '+dateLabel(latest):''));
+    if(legacyRecordCount(records)) make(paper,'p',SD_LEGACY_WARNING+' 원본 측정값은 JSON 및 CSV로 확인하세요.','report-note');
     make(paper,'h3','최신 평가 요약');const metrics=make(paper,'div',undefined,'report-metrics');
     metric(metrics,single?'평균 정확도':'정확도',format(meanAccuracy(latest),'%'));metric(metrics,single?'평균 수행시간':'수행시간',format(avgTime(latest),'초'));
     if(single){metric(metrics,'시간 비대칭률',format(latest.timeAsymmetry,'%'));metric(metrics,'정확도 비대칭률',format(latest.accuracyAsymmetry,'%'));}else metric(metrics,'착지 실패',latest.left.error+'회');

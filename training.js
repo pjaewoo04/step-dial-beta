@@ -47,6 +47,7 @@ function makeTrainingPlan(latest,previous,accTarget,asymTarget,s){
  if(!latest||!s?.ready)return denied('운동 준비 상태를 지도자가 확인하기 전에는 구체적인 운동 예시를 보류합니다.');
  if(!['beginner','experienced','older'].includes(s.profile))return denied('건강한 성인 대상 및 운동 경험을 확인하세요. 미성년·재활·건강 불확실 대상은 별도 전문가 평가를 우선합니다.');
  if(!['basic','gym'].includes(s.equipment)||!['none','bilateral','unilateral','balance','power'].includes(s.finding)||!Number.isFinite(accTarget)||accTarget<=0||accTarget>100||!Number.isFinite(asymTarget)||asymTarget<0||asymTarget>100)return denied('설정값을 확인하세요.');
+ if(!recordWithinInputBounds(latest)||(previous&&!recordWithinInputBounds(previous)))return denied(SD_LEGACY_WARNING);
  const single=!!latest.right,sides=single?[latest.left,latest.right]:[latest.left];
  if(sides.some(x=>!x||!Number.isFinite(x.accuracy)||x.accuracy<0||x.accuracy>100||!Number.isFinite(x.time)||x.time<=0))return denied('유효한 평가 기록이 필요합니다.');
  const low=sides.some(x=>x.accuracy<accTarget||x.accuracy===0),unavailable=single&&(!Number.isFinite(latest.timeAsymmetry)||!Number.isFinite(latest.accuracyAsymmetry)),asym=single&&!unavailable&&(latest.timeAsymmetry>asymTarget||latest.accuracyAsymmetry>asymTarget);
