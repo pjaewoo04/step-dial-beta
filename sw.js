@@ -1,13 +1,13 @@
-// STEP-DIAL PWA 15-field-qa-1 | 새 릴리스마다 파일 목록과 해시를 함께 갱신
-const RELEASE = "15-field-qa-1";
+// STEP-DIAL PWA 15-field-policy-1 | 새 릴리스마다 파일 목록과 해시를 함께 갱신
+const RELEASE = "15-field-policy-1";
 const SCOPE = self.registration.scope;
 const PREFIX = "step-dial-pwa|" + SCOPE + "|";
-const CACHE = PREFIX + RELEASE + "|d5685f7dcefa5d20";
+const CACHE = PREFIX + RELEASE + "|03717eff832c7234";
 const ASSETS = [
   {
-    "path": "./index.html?release=15-field-qa-1",
+    "path": "./index.html?release=15-field-policy-1",
     "text": true,
-    "sha256": "708ead8d7095e4a6ea0b68d161faf9afc5b950c05c40cc8ba8b1899111057445"
+    "sha256": "3127ace9167ac9a08800cbf69afda5f2b2cf3f5daf1bf0bef5f3a94827cfd720"
   },
   {
     "path": "./manifest.json",
@@ -30,72 +30,72 @@ const ASSETS = [
     "sha256": "5a82aa54c20c2cbda27822862d921e0827a6a0a00fbdcf5642cb46caf1dcc446"
   },
   {
-    "path": "./style.css?release=15-field-qa-1",
+    "path": "./style.css?release=15-field-policy-1",
     "text": true,
     "sha256": "8d9a34b0e148c768e713eef3d07e7f3eb6c9f59b74b7d2a117c238baa5f3e0fb"
   },
   {
-    "path": "./assessment.js?release=15-field-qa-1",
+    "path": "./assessment.js?release=15-field-policy-1",
     "text": true,
     "sha256": "952b76cdb241637ee229288120c76c3dc1fcf338ce87ab67de1dc56eb8693d92"
   },
   {
-    "path": "./timer.js?release=15-field-qa-1",
+    "path": "./timer.js?release=15-field-policy-1",
     "text": true,
     "sha256": "9575a4498c2d2abf2c9e5b5c59f12ddb1ce09d5442d6e1ff47761053916ce8ff"
   },
   {
-    "path": "./database.js?release=15-field-qa-1",
+    "path": "./database.js?release=15-field-policy-1",
     "text": true,
     "sha256": "a224ed67c7c7b75d4745dd23bcfa7ac7ffdabb66bc9f41b10b9a20fe0f73b34e"
   },
   {
-    "path": "./analytics.js?release=15-field-qa-1",
+    "path": "./analytics.js?release=15-field-policy-1",
     "text": true,
     "sha256": "b3b6cb322bd1d5d0b72a7a365dfccfa00cdcc4a6a1ffabeddb568dbe6afec281"
   },
   {
-    "path": "./restore.js?release=15-field-qa-1",
+    "path": "./restore.js?release=15-field-policy-1",
     "text": true,
     "sha256": "a4d3335b45a2187522816d2c62f3203414e41a410886b9eb40fa7243adf1c537"
   },
   {
-    "path": "./app.js?release=15-field-qa-1",
+    "path": "./app.js?release=15-field-policy-1",
     "text": true,
-    "sha256": "f835c389a76c19182a1f5f128bb06fa55a33ad3b13c3a20bdf446909ff77ef20"
+    "sha256": "2baa763e465936086ea636dc2f6f024724284cf6d7d4e4b7185c9ddc5ea196e8"
   },
   {
-    "path": "./ai.js?release=15-field-qa-1",
+    "path": "./ai.js?release=15-field-policy-1",
     "text": true,
     "sha256": "6c4eccdd5d21e8e9aa7bcefc98dc304a4684b49d1b779f2a73b478f815588136"
   },
   {
-    "path": "./report.js?release=15-field-qa-1",
+    "path": "./report.js?release=15-field-policy-1",
     "text": true,
     "sha256": "ce25db6318036f76ac616e01d20fad24ebb140bb857dc4e5c31d7a642acdad14"
   },
   {
-    "path": "./protocol.js?release=15-field-qa-1",
+    "path": "./protocol.js?release=15-field-policy-1",
     "text": true,
     "sha256": "9f79fe07acea3f938f2d4a113021b0e6b9bb0021ceb852cae5a266e7f9bab80e"
   },
   {
-    "path": "./training.js?release=15-field-qa-1",
+    "path": "./training.js?release=15-field-policy-1",
     "text": true,
     "sha256": "eba300d4d8cdee6e43a6cd73634edb75adb79d3994368b45e2d630e2d8d74c3f"
   },
   {
-    "path": "./reassessment.js?release=15-field-qa-1",
+    "path": "./reassessment.js?release=15-field-policy-1",
     "text": true,
     "sha256": "8210cc269079a9f4635156288772d80459a181c35c1c1ed59ea5caad7aebed08"
   },
   {
-    "path": "./privacy.js?release=15-field-qa-1",
+    "path": "./privacy.js?release=15-field-policy-1",
     "text": true,
     "sha256": "5a2a22f016c5415b429b06df4982dccb08c5f872602ce9b1022b166e752f06de"
   },
   {
-    "path": "./guide.js?release=15-field-qa-1",
+    "path": "./guide.js?release=15-field-policy-1",
     "text": true,
     "sha256": "84c7856795ec323c8f3f817d6742351e77f31991c28855b1fe0aa11fd42f97e7"
   },
@@ -105,7 +105,7 @@ const ASSETS = [
     "sha256": "f3bbd675af7d76feb824c2fe65bfe8ed1d6350c711261457118661168fe8fca1"
   },
   {
-    "path": "./pdf-files.js?release=15-field-qa-1",
+    "path": "./pdf-files.js?release=15-field-policy-1",
     "text": true,
     "sha256": "4c407031257900d1c8bda4242fbeb6a03a3d05124b302b71aaa31050dadde3bf"
   }

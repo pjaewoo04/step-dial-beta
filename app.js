@@ -58,7 +58,7 @@ updateAnalyticsFilter();
 
 
 (() => {
-  const RELEASE = "15-field-qa-1";
+  const RELEASE = "15-field-policy-1";
   const status = document.getElementById("pwaStatus");
   const button = document.getElementById("pwaCheck");
   const apply = document.getElementById("pwaApply");
